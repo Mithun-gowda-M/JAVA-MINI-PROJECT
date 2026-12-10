@@ -18,9 +18,9 @@ A **100% Pure Java (JDK 27 Standard Library)** Event Management, Cinema, Theatre
 - **BookMyShow Concurrency Engine:** Atomic multi-seat locking with 90s TTL auto-expiry reaper (`SeatLockManager`), idempotent checkout (`IdempotencyRegistry`), FIFO waitlist (`WaitlistManager`), `EventBus` observers, and 25-thread flash-sale stress testing.
 - **3 Interfaces + Multi-Level Abstract Hierarchy:** `Registrable`, `PaymentMethod`, `Auditable`, `Refundable`, `AbstractEvent -> LivePerformanceEvent -> ConcertEvent / DramaTheatreEvent / TechConferenceEvent`, `MovieScreeningEvent`, `SportsMatchEvent`, `WorkshopEvent`, and `Participant` subclasses.
 
-## Team
+## Team Contributions
 
-- **Mithun Gowda M** (`Mithun-gowda-M`) — 33 Java files
-- **Rakshitha R** (`rakshitha-205`) — 34 Java files + launchers/docs
+- **Mithun Gowda M** (`@Mithun-gowda-M`) — Event & Participant OOP hierarchies, Pricing Strategies, Exception handling, `BookingEngine`, Seat Locking, Waitlist, Flash-Sale Simulator, CLI, and Automated Test Suite.
+- **Rakshitha R** (`@rakshitha-205`) — Ticket & Add-on models, Payment & Registration interfaces, `EventBus` notifications, Persistence, BookMyShow-style Web Portal + SVG Posters + QR E-Tickets, Java2D Swing Studio UI, and launchers.
 
-See [`docs/TEAM_SPLIT.md`](docs/TEAM_SPLIT.md) for the exact module ownership.
+See [`docs/CONTRIBUTIONS.md`](docs/CONTRIBUTIONS.md) for the full module breakdown.

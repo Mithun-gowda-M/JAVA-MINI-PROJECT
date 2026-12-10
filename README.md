@@ -162,11 +162,11 @@ All source code lives inside `first year/`:
 
 ---
 
-## Team & Equal 50/50 Contribution
+## Team Contributions
 
-Built collaboratively with an equal 50/50 module & commit split between:
+Built collaboratively by:
 
 - **Mithun Gowda M** (`@Mithun-gowda-M`) — Core OOP hierarchies (`event`, `participant`), `pricing` strategies, `exception` classes, `BookingEngine`, `SeatLockManager`, `WaitlistManager`, `FlashSaleSimulator`, CLI, and `EventSphereTestSuite`.
 - **Rakshita R** (`@rakshitha-205`) — `ticket` & `AddOnItem` models, `payment` interfaces & `IdempotencyRegistry`, `notify` Observer `EventBus`, `PersistenceService`, BookMyShow-style `web` portal + SVG posters + QR E-tickets, Java2D `ui` studio, launcher scripts, and documentation.
 
-See [`first year/README.md`](first%20year/README.md) and [`first year/docs/TEAM_SPLIT.md`](first%20year/docs/TEAM_SPLIT.md) for the full file-by-file breakdown.
+See [`first year/README.md`](first%20year/README.md) and [`first year/docs/CONTRIBUTIONS.md`](first%20year/docs/CONTRIBUTIONS.md) for full module details.
