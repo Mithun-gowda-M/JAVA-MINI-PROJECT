@@ -1,0 +1,15 @@
+# Compiled Java classes and temp build files
+first year/out/
+*.class
+*.tmp
+
+# Runtime session state & generated ticket HTML exports
+first year/data/
+first year/tickets/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
