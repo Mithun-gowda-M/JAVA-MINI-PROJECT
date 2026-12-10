@@ -1,172 +1,146 @@
-# EventSphere — Event Management & Ticket Booking System (Pure Java 27)
+# EventSphere - Event Management and Ticket Booking System
 
-> **1st-Year Java Mini Project (Topic #16)** — Built from scratch using **100% Pure Java (JDK 27 Standard Library only)** with zero external frameworks, JARs, or databases. Inspired by how real-world Indian booking platforms like **BookMyShow**, **PVR**, and **INOX** work under the hood.
+EventSphere is our 1st-year Java mini project (Topic 16: *Event Management and Ticket Booking System*). It is written entirely in core Java (JDK 27 standard library) without any external libraries, Spring Boot, or database servers.
 
----
+We wanted to model how real Indian ticketing platforms like BookMyShow, PVR, and INOX handle events, seat layouts, temporary seat holds, and payments, while still keeping every object-oriented concept from our Java coursework front and center.
 
-## What Is This Project? (Simple Explanation)
+## What the Application Does
 
-Imagine booking a ticket on **BookMyShow** or **PVR** for a movie, a music concert, a stage play, a cricket match, or a college workshop. **EventSphere** is a complete ticket-booking and event-management platform built in **pure Java** that lets you:
+You can use the project in three ways from the same codebase:
 
-1. **Browse Shows by City & Category** (`Bengaluru`, `Mumbai`, `Delhi NCR`) — Movies, Drama & Theatre, Live Music Concerts, Cricket/Sports, Tech Summits, and Hands-On Workshops.
-2. **Read Timings, Age Restrictions & Venue Safety Guidelines First** — Before picking any seat, a popup explains when gates open, age rating (`U/A 13+`, `All Ages`, etc.), dress code, what ID to carry, and what items are not allowed.
-3. **Pick Seats on an Interactive Auditorium / Stage Map** —
-   - **Smart Real-World Pricing:** For **Movies & Stage Drama**, front seats near the screen/stage are **Economy** (cheaper) while elevated back/balcony seats are **Platinum** (best full view). For **Concerts, Sports & Live Shows**, front seats closest to the singer/stage are **Platinum VIP** (most expensive) while back seats are **Economy**.
-   - **Smart Seat Recommender:** Click *2 Best Seats* or *4 Family Pack* and Java automatically finds the best contiguous seats together.
-   - **90-Second Seat Hold (Lock Timer):** Holding seats locks them for 90 seconds so no one else can grab your seats while you pay; if you don't finish paying in time, Java automatically releases them.
-4. **Add Snacks/Merch, Apply Promo Codes & Pay** — Add Popcorn/Cold Brew combos, apply promo codes (`CAMPUS20`, `EARLY15`, `JAVA10`, `VIP25`), and pay via **UPI**, **Credit Card**, or **Campus Wallet**.
-5. **Get a Digital QR E-Ticket & Printable Pass** — Generates a boarding-pass style ticket with a QR matrix and Gate Check-In token (`CHK-...`) that can be scanned/verified at the venue gate.
-6. **Waitlist, Live Analytics & Flash-Sale Stress Test** — If a show is busy, join the FIFO waitlist; organizers can view live occupancy charts, create new shows, and run a **25-buyer concurrent rush test** proving two people can never double-book the same seat.
+1. **Web Portal (`http://127.0.0.1:8765/`)**: Served locally using Java's built-in `com.sun.net.httpserver.HttpServer`. Customers can filter shows by city (`Bengaluru`, `Mumbai`, `Delhi NCR`) or category, view event details and safety guidelines, pick seats on an interactive map, hold seats for 90 seconds, add snack combos or promo codes, pay, and download a printable QR ticket.
+2. **Desktop Studio (Java Swing + Java2D)**: A desktop window (`EventSphereFrame`) with a custom-drawn seat map, live revenue and occupancy bar charts, a gate check-in scanner, and an OOP & Concurrency Inspector tab.
+3. **Terminal Mode & OOP Demo**: An interactive console menu (`--cli`) and a standalone OOP showcase (`--oop-demo`) that prints constructor chaining, dynamic method dispatch, and interface polymorphism in the terminal.
 
----
+## Key Features
 
-## How Everything Connects (Architecture Diagram)
+* **Two-Step Booking Flow**: Clicking any event opens an event preview modal first with show timings, age restrictions, dress code, items to carry, and venue safety rules before loading the seat map.
+* **Event-Based Seat Pricing**:
+  * For **Movies** (`MovieScreeningEvent`) and **Stage Drama** (`DramaTheatreEvent`), front rows closest to the screen or stage are priced as `ECONOMY`, while elevated back/balcony rows are `PLATINUM`.
+  * For **Live Concerts**, **Sports Matches**, **Tech Summits**, and **Workshops**, front rows near the stage are `PLATINUM`, and back rows are `ECONOMY`.
+* **Smart Seat Picker**: `BookingEngine.recommendBestSeats()` scans the seating grid to suggest contiguous seats near the best viewing rows for 1 to 4 people.
+* **90-Second Seat Hold (TTL Lock)**: `SeatLockManager` lets a user lock multiple seats atomically using `ReentrantLock`. A background `ScheduledExecutorService` thread checks every second and releases expired locks if checkout is abandoned.
+* **Waitlist & Notifications**: When seats are cancelled or holds expire, `WaitlistManager` (`ConcurrentLinkedQueue`) moves the next queued attendee up and `EventBus` notifies `EmailNotificationObserver` and `SmsNotificationObserver`.
+* **Idempotent Checkout & Flash-Sale Simulation**: `IdempotencyRegistry` stops duplicate payment submissions from double-booking seats. `FlashSaleSimulator` spawns 25 concurrent buyer threads to verify that `ReentrantLock` prevents double-booking.
+* **Session Persistence & Exports**: Saves application state to `data/eventsphere.dat`, exports bookings to `data/bookings_report.csv`, and generates standalone printable HTML passes with SVG QR codes in `tickets/`.
 
-```mermaid
-flowchart TB
-    UI["3 Ways to Use EventSphere"] --> WEB["Web Portal (http://127.0.0.1:8765)<br/>LiveWebKioskServer + WebPortalAssets"]
-    UI --> DESK["Desktop Studio (Java2D Swing)<br/>EventSphereFrame + SeatMapPanel"]
-    UI --> CLI["Terminal Console & OOP Demo<br/>ConsoleRunner + OopShowcaseRunner"]
+## Project Structure
 
-    WEB --> ENGINE["BookingEngine (Central Coordinator)"]
-    DESK --> ENGINE
-    CLI --> ENGINE
-
-    ENGINE --> EVENTS["Event Hierarchy (AbstractEvent)<br/>Movie, Drama, Concert, Sports, Tech, Workshop"]
-    ENGINE --> PARTS["Participant Hierarchy (Participant)<br/>Student, VIP Member, General"]
-    ENGINE --> LOCKS["SeatLockManager (90s TTL Reaper)"]
-    ENGINE --> WAIT["WaitlistManager (FIFO Queue)"]
-    ENGINE --> PAY["Payment & Registration Interfaces<br/>PaymentMethod, Auditable, Refundable, Registrable"]
-    ENGINE --> BUS["EventBus (Observer Alerts)<br/>Email & SMS Notifications"]
-    ENGINE --> STORE["PersistenceService & HtmlTicketGenerator<br/>Saves .dat, .csv & Printable QR HTML Passes"]
+```text
+java mini project/
+├── README.md
+└── first year/
+    ├── run.bat                     # Compiles and opens Desktop Studio + Web Portal
+    ├── run-cli.bat                 # Launches terminal menu mode
+    ├── run-tests.bat               # Compiles and runs all 14 test suites
+    ├── docs/
+    │   └── CONTRIBUTIONS.md
+    ├── src/com/eventsphere/
+    │   ├── cli/                    # Main, ConsoleRunner, OopShowcaseRunner
+    │   ├── exception/              # Custom checked exceptions
+    │   ├── model/
+    │   │   ├── event/              # AbstractEvent, LivePerformanceEvent, subclasses, EventFactory
+    │   │   ├── participant/        # Participant, Student, VIP, General
+    │   │   └── ticket/             # Seat, SeatTier, SeatLock, Booking, TicketCategory, AddOnItem
+    │   ├── notify/                 # EventBus, BookingObserver, Email & SMS observers
+    │   ├── payment/                # PaymentMethod, Auditable, Refundable, Registrable, IdempotencyRegistry
+    │   ├── pricing/                # PricingStrategy, Standard, DemandSurge, EarlyBird
+    │   ├── service/                # BookingEngine, SeatLockManager, WaitlistManager, PromoEngine, PersistenceService, FlashSaleSimulator, OopTraceLogger
+    │   ├── ui/                     # EventSphereFrame, EventCatalogPanel, SeatMapPanel, AnalyticsPanel, OopInspectorPanel, TicketPassDialog
+    │   └── web/                    # LiveWebKioskServer, WebPortalAssets, WebPosterRenderer, HtmlTicketGenerator
+    └── test/com/eventsphere/
+        └── EventSphereTestSuite.java
 ```
 
----
+## Java & OOP Concepts Applied
 
-## Booking Lifecycle (Step-by-Step)
-
-```mermaid
-sequenceDiagram
-    actor User as Customer
-    participant Web as Web Portal / Studio UI
-    participant Engine as BookingEngine
-    participant Lock as SeatLockManager (90s TTL)
-    participant Pay as PaymentMethod & Auditable
-    participant Bus as EventBus & Waitlist
-
-    User->>Web: 1. Click Show Card
-    Web-->>User: 2. Show Timings, Age Rating & Safety Guidelines
-    User->>Web: 3. Accept Guidelines & Open Seat Map
-    User->>Web: 4. Pick Seats (or Smart Auto-Pick) & Click Hold
-    Web->>Engine: holdSeats(event, seats, participant, 90s)
-    Engine->>Lock: Atomically lock seats via ReentrantLock
-    User->>Web: 5. Choose Snacks, Promo & Pay (UPI / Card / Wallet)
-    Web->>Engine: bookSeats(..., idempotencyKey)
-    Engine->>Pay: pay(amount) + logAudit() + printConfirmation()
-    Engine->>Bus: Publish BOOKING_CONFIRMED notification
-    Engine-->>User: 6. Digital QR E-Ticket + Gate Token (CHK-...)
-```
-
----
-
-## Core Java OOP & Design Concepts Used
-
-This project directly fulfills **Topic #16 (*Event Management and Ticket Booking System*)** and demonstrates every major 1st-year and intermediate Java concept:
-
-| Concept | Where It Is Implemented | What It Does in Plain Words |
+| Concept | Classes / Files | Purpose in the Project |
 | :--- | :--- | :--- |
-| **Multi-Level Abstract Classes** | `AbstractEvent` → `LivePerformanceEvent` → `ConcertEvent`, `DramaTheatreEvent`, `TechConferenceEvent` | Shares common seat grids, venue, and booking logic in parent classes while forcing each event type to define its own pricing and summary. |
-| **Constructor Chaining (`super`)** | All `AbstractEvent` and `Participant` subclasses | Step-by-step initialization (`1. AbstractEvent` → `2. LivePerformanceEvent` → `3. ConcertEvent`), logged live in `OopTraceLogger`. |
-| **`final` Template Methods** | `initializeSeatGrid()`, `validateBookingEligibility()`, `Participant.getFormattedBadge()` | Locks core security/grid rules so subclasses cannot accidentally bypass capacity or badge checks. |
-| **Dynamic Method Dispatch** | `calculateTicketPrice()`, `isFrontRowPremium()`, `getDiscountRate()`, `toString()` | Java automatically runs the right pricing & seating-direction logic at runtime depending on whether the object is a Movie, Drama, Concert, or Sports match. |
-| **Multiple Interfaces & `default` Methods** | `PaymentMethod`, `Auditable`, `Refundable`, `Registrable` | `UpiPayment`, `CreditCardPayment`, and `CampusWalletPayment` share payment/audit contracts; `CreditCardPayment` overrides `default printConfirmation()` to award reward points. |
-| **Factory Pattern** | `EventFactory.createEvent(EventKind, ...)` | Cleanly creates any event type (`MOVIE`, `DRAMA`, `CONCERT`, `TECH_CONFERENCE`, `SPORTS`, `WORKSHOP`) from one central place. |
-| **Strategy Pattern** | `PricingStrategy` (`StandardPricingStrategy`, `DemandSurgePricingStrategy`, `EarlyBirdPricingStrategy`) | Lets an event swap pricing formulas dynamically based on seat demand. |
-| **Observer Pattern (EventBus)** | `EventBus`, `BookingObserver`, `EmailNotificationObserver`, `SmsNotificationObserver` | Automatically sends simulated Email/SMS alerts whenever tickets are booked, locks expire, or a waitlisted user gets promoted. |
-| **Concurrency & Thread Safety** | `ReentrantLock`, `ScheduledExecutorService`, `ConcurrentLinkedQueue`, `ExecutorService` | Guarantees zero double-bookings during a 25-thread flash sale and automatically expires abandoned 90s seat holds in the background. |
-| **Idempotency & Records** | `IdempotencyRegistry`, `SeatLock`, `PriceBreakdown`, `BookingNotification` | Uses Java `record` types for immutable data and prevents duplicate charges if a payment request is submitted twice. |
-| **Custom Checked Exceptions** | `EventCapacityFullException`, `SeatAlreadyBookedException`, `PaymentFailedException`, `InvalidPromoCodeException` | Gives clear, structured error handling for sold-out shows, taken seats, invalid UPI/card inputs, and bad promo codes. |
-| **Pure-Java Web Server & Java2D UI** | `com.sun.net.httpserver.HttpServer`, `javax.swing`, `java.awt.Graphics2D` | Serves the full BookMyShow-style Web Portal with REST APIs and renders the Desktop Studio, seat canvas, charts, and QR codes with zero external libraries. |
+| Abstract Classes & Constructor Chaining | `AbstractEvent`, `LivePerformanceEvent`, `Participant` | Enforces shared fields and `super(...)` chaining across multi-level subclasses (`AbstractEvent` -> `LivePerformanceEvent` -> `ConcertEvent`). |
+| `final` Methods | `initializeSeatGrid()`, `validateBookingEligibility()`, `getFormattedBadge()` | Keeps seat layout creation, capacity checks, and badge formatting consistent across all subclasses. |
+| Method Overriding & Dynamic Dispatch | `calculateTicketPrice()`, `isFrontRowPremium()`, `getDiscountRate()`, `toString()` | Resolves pricing formulas, seat direction, and attendee discounts at runtime based on the concrete object type. |
+| Interfaces & `default` Methods | `Registrable`, `PaymentMethod`, `Auditable`, `Refundable` | `UpiPayment`, `CreditCardPayment`, and `CampusWalletPayment` implement shared contracts; `CreditCardPayment` overrides `default printConfirmation()` for reward points. |
+| Design Patterns | `EventFactory`, `PricingStrategy`, `EventBus` | Uses Factory for creating events, Strategy for swappable surge/early-bird pricing, and Observer for decoupled booking alerts. |
+| Concurrency & Records | `ReentrantLock`, `ScheduledExecutorService`, `ConcurrentLinkedQueue`, `SeatLock`, `PriceBreakdown`, `BookingNotification` | Handles multi-threaded seat locks, automatic TTL expiry, FIFO waitlists, and immutable data records. |
+| Custom Exceptions | `EventCapacityFullException`, `SeatAlreadyBookedException`, `PaymentFailedException`, `InvalidPromoCodeException` | Reports domain errors cleanly to both the UI and REST endpoints. |
 
----
+## How the Code Connects
 
-## Complete Codebase Guide (Packages, Classes & Key Methods)
+```mermaid
+flowchart LR
+    A["Web Portal / Swing UI / CLI"] --> B["BookingEngine"]
+    B --> C["AbstractEvent & Subclasses"]
+    B --> D["Participant & Subclasses"]
+    B --> E["SeatLockManager (TTL)"]
+    B --> F["WaitlistManager (FIFO)"]
+    C --> G["PricingStrategy"]
+    C --> H["PaymentMethod / Auditable"]
+    B --> I["EventBus Observers"]
+    B --> J["PersistenceService & HtmlTicketGenerator"]
+```
 
-All source code lives inside `first year/`:
+## Web Portal Endpoints
 
-### 1. Event Models & Factory (`com.eventsphere.model.event`)
+When `LiveWebKioskServer` is running on port `8765`, it serves the frontend at `/` and exposes JSON endpoints backed directly by `BookingEngine`:
 
-- **`AbstractEvent`**: Root abstract class implementing `Registrable` and `Serializable`.
-  - Key methods: `initializeSeatGrid()`, `isFrontRowPremium()`, `validateBookingEligibility()`, `calculateTicketPrice()`, `calculateDiscountedTotal()`, `registerParticipant()`, `cancelRegistration()`, `findSeatByCode()`, `getOccupancyRate()`, `getTotalRevenue()`.
-- **`LivePerformanceEvent`**: Intermediate abstract class for staged productions (`prepareStageProduction()`).
-- **`MovieScreeningEvent`**: Cinema screening (`IMAX 3D` / `Dolby Atmos`); overrides `isFrontRowPremium() -> false` so back rows are Platinum Recliner and front screen rows are Economy.
-- **`DramaTheatreEvent`**: Stage play / musical (`Mughal-e-Azam`); overrides `isFrontRowPremium() -> false` so elevated balcony rows are Platinum.
-- **`ConcertEvent`**: Live music event with `isFrontRowPremium() -> true`, dynamic surge above 70% occupancy, and backstage pass fee.
-- **`TechConferenceEvent`**: Multi-track summit with optional developer swag kit fee.
-- **`SportsMatchEvent`**: Stadium fixture with championship derby multiplier.
-- **`WorkshopEvent`**: Hands-on lab/craft workshop with materials fee.
-- **`EventFactory`**: Factory class with `createEvent(EventKind, ...)` to instantiate any event subclass cleanly.
+* `GET /api/events?city=...&q=...` - List and filter shows by city or keyword
+* `GET /api/seats?eventId=...` - Fetch the 2D seat grid, tier prices, and lock TTLs
+* `GET /api/recommend?eventId=...&count=...` - Suggest contiguous best seats
+* `POST /api/lock` - Atomically lock selected seats for 90 seconds
+* `POST /api/book` - Complete idempotent checkout with snacks, promo code, and payment method
+* `POST /api/cancel` and `POST /api/waitlist` - Cancel bookings and join the FIFO waitlist
+* `POST /api/flash-sale` - Trigger a 25-thread concurrent booking stress test
+* `GET /verify?token=...` - Verify a booking ID or `CHK-...` gate token for check-in
 
-### 2. Participant Models (`com.eventsphere.model.participant`)
+## Running the Project Locally
 
-- **`Participant`**: Abstract attendee base class with `final getFormattedBadge()`, `abstract getDiscountRate(eventType)`, and `addLoyaltyPoints()`.
-- **`StudentParticipant`**: 25% academic discount on Tech Conferences/Workshops and 10% on other shows.
-- **`VipMemberParticipant`**: 20% discount for Obsidian tier (15% otherwise) + priority lounge perks.
-- **`GeneralParticipant`**: Standard customer earning loyalty points (5% discount once 200+ points are earned).
+### Prerequisites
 
-### 3. Tickets, Seats & Pricing (`com.eventsphere.model.ticket` & `com.eventsphere.pricing`)
+* Java Development Kit (JDK 17 or higher; tested on JDK 27)
+* Windows Command Prompt or PowerShell (for the `.bat` scripts)
 
-- **`Seat`**, **`SeatTier`** (`PLATINUM`, `GOLD`, `SILVER`, `ECONOMY`), **`SeatStatus`** (`AVAILABLE`, `LOCKED`, `BOOKED`).
-- **`TicketCategory`** (`EARLY_BIRD`, `REGULAR`, `VIP`, `BACKSTAGE_PASS`), **`AddOnItem`** (Popcorn Combo, Loaded Nachos, VIP Lounge, Event Tee).
-- **`Booking`**, **`BookingStatus`** (`CONFIRMED`, `CHECKED_IN`, `CANCELLED`), **`SeatLock`** (`record` tracking hold TTL), **`PriceBreakdown`** (`record`).
-- **`PricingStrategy`** + **`StandardPricingStrategy`**, **`DemandSurgePricingStrategy`**, **`EarlyBirdPricingStrategy`**: `computePrice(event, category, tier)`.
+### Quick Start (Windows)
 
-### 4. Payments, Exceptions & Notifications (`com.eventsphere.payment`, `exception`, `notify`)
+```bash
+git clone https://github.com/Mithun-gowda-M/JAVA-MINI-PROJECT.git
+cd "JAVA-MINI-PROJECT/first year"
+```
 
-- **Interfaces**: `PaymentMethod` (`pay`, `getProcessingFee`, `default printConfirmation`), `Auditable` (`pay`, `default logAudit`), `Refundable` (`refund`, `default isEligibleForRefund`), `Registrable` (`registerParticipant`, `cancelRegistration`, `default getRegistrationPolicy`).
-- **Implementations**: `UpiPayment`, `CreditCardPayment`, `CampusWalletPayment`, `IdempotencyRegistry` (`lookup`, `record`).
-- **Exceptions**: `EventSphereException` (base), `EventCapacityFullException`, `SeatAlreadyBookedException`, `PaymentFailedException`, `InvalidPromoCodeException`.
-- **Notifications**: `EventBus` (`attach`, `publish`), `BookingObserver`, `BookingNotification` (`record`), `EmailNotificationObserver`, `SmsNotificationObserver`.
+Run any of the batch files:
 
-### 5. Core Engine, Concurrency & Persistence (`com.eventsphere.service`)
+* **Web Portal + Desktop Studio:** `run.bat` (opens `http://127.0.0.1:8765/` in your browser alongside the Swing window)
+* **Terminal Menu:** `run-cli.bat`
+* **OOP Showcase Only:** `run.bat --oop-demo`
+* **Run Automated Tests:** `run-tests.bat`
 
-- **`BookingEngine`**: Central hub with `seedSampleData()`, `holdSeats()`, `bookSeat()`, `bookSeats()` (atomic multi-seat + idempotency), `cancelBooking()`, `checkIn()`, `recommendBestSeats()`, `filterEvents()`, `getRevenueByEventType()`.
-- **`SeatLockManager`**: Atomic `lockSeats()`, `releaseLock()`, `purgeExpiredLocks()`, and `startReaper()` daemon background thread.
-- **`WaitlistManager`**: FIFO `ConcurrentLinkedQueue` per event (`joinWaitlist()`, `pollNext()`).
-- **`PromoEngine`**: Validates codes `CAMPUS20` (20%), `EARLY15` (15%), `JAVA10` (10%), `VIP25` (25%).
-- **`FlashSaleSimulator`**: `runBurst()` launches 25 concurrent threads racing for seats to prove thread-safe locking.
-- **`PersistenceService`**: Saves/restores `data/eventsphere.dat` and exports `data/bookings_report.csv`.
-- **`OopTraceLogger`**: Captures live constructor chaining, dynamic dispatch, audit, and concurrency logs.
+### Manual Compile & Run (Any OS)
 
-### 6. Web Portal, Desktop Studio, CLI & Tests (`web`, `ui`, `cli`, `test`)
+From inside the `first year` directory:
 
-- **Web Portal (`com.eventsphere.web`)**:
-  - `LiveWebKioskServer`: Pure-Java `HttpServer` serving the UI and REST APIs (`/api/events`, `/api/events/create`, `/api/participants/create`, `/api/seats`, `/api/recommend`, `/api/lock`, `/api/book`, `/api/cancel`, `/api/waitlist`, `/api/flash-sale`, `/api/trace`, `/api/bookings`, `/api/ticket-html`, `/verify`).
-  - `WebPortalAssets`: Warm Indian BookMyShow-style HTML/CSS/JS frontend (2-step Safety Guidelines → Seat Map → Snacks & Pay → QR Ticket).
-  - `WebPosterRenderer`: Base64-encoded custom SVG illustrations for Movies, Drama, Concerts, Sports, Summits, and Workshops.
-  - `HtmlTicketGenerator`: `generatePass()` & `buildDeterministicQrSvg()` creating standalone printable HTML tickets.
-- **Desktop Studio (`com.eventsphere.ui`)**: `EventSphereFrame`, `EventCatalogPanel`, `SeatMapPanel`, `TicketPassDialog`, `AnalyticsPanel`, `OopInspectorPanel`, `ModernComponents`, `ThemePalette`.
-- **CLI & Entry (`com.eventsphere.cli`)**: `Main`, `ConsoleRunner` (`--cli`), `OopShowcaseRunner` (`--oop-demo`).
-- **Tests (`test/com/eventsphere/EventSphereTestSuite.java`)**: 14 assertion-based end-to-end tests.
+```bash
+mkdir out
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+java -cp out com.eventsphere.cli.Main
+```
 
----
+To run the 14 assertion-based tests manually:
 
-## How to Run on Windows (JDK 17+ / JDK 27)
+```bash
+javac -encoding UTF-8 -d out $(find src test -name "*.java")
+java -ea -cp out com.eventsphere.EventSphereTestSuite
+```
 
-1. Open the **`first year`** folder.
-2. Choose any mode:
-   - **Full BookMyShow Web Portal + Desktop Studio (Recommended):** Double-click `run.bat` (starts server at `http://127.0.0.1:8765/` and opens your browser + Desktop Studio).
-   - **Terminal Menu Mode:** Double-click `run-cli.bat` (or run `run.bat --cli`).
-   - **OOP Concept Demo Only:** Run `run.bat --oop-demo` in terminal to see constructor chaining, dynamic dispatch, and interface polymorphism printed step-by-step.
-   - **Run All 14 Automated Tests:** Double-click `run-tests.bat` (compiles `src` + `test` and runs `java -ea com.eventsphere.EventSphereTestSuite`).
+## Sample Data for Testing
 
----
+* **Promo Codes:** `CAMPUS20` (20% off), `EARLY15` (15% off), `JAVA10` (10% off), `VIP25` (25% off)
+* **Sample Attendees:**
+  * `Mithun Gowda` (`StudentParticipant` - 25% off Tech/Workshops, 10% off other shows)
+  * `Rakshita S` (`VipMemberParticipant` - 20% Obsidian privilege discount)
+  * `Arjun Nair` (`GeneralParticipant` - loyalty points)
 
-## Team Contributions
+## Contributors
 
-Built collaboratively by:
+* **Mithun Gowda M** ([@Mithun-gowda-M](https://github.com/Mithun-gowda-M)) - Event and participant inheritance hierarchies, pricing strategies, custom exceptions, booking engine, seat locking, waitlist, flash-sale simulator, CLI, and test suite.
+* **Rakshitha R** ([@rakshitha-205](https://github.com/rakshitha-205)) - Ticket and add-on models, payment and registration interfaces, idempotency registry, EventBus observers, persistence, BookMyShow-style web portal, SVG posters, QR ticket generator, and Swing UI.
 
-- **Mithun Gowda M** (`@Mithun-gowda-M`) — Core OOP hierarchies (`event`, `participant`), `pricing` strategies, `exception` classes, `BookingEngine`, `SeatLockManager`, `WaitlistManager`, `FlashSaleSimulator`, CLI, and `EventSphereTestSuite`.
-- **Rakshita R** (`@rakshitha-205`) — `ticket` & `AddOnItem` models, `payment` interfaces & `IdempotencyRegistry`, `notify` Observer `EventBus`, `PersistenceService`, BookMyShow-style `web` portal + SVG posters + QR E-tickets, Java2D `ui` studio, launcher scripts, and documentation.
-
-See [`first year/README.md`](first%20year/README.md) and [`first year/docs/CONTRIBUTIONS.md`](first%20year/docs/CONTRIBUTIONS.md) for full module details.
+More details on individual packages are in [`first year/docs/CONTRIBUTIONS.md`](first%20year/docs/CONTRIBUTIONS.md).

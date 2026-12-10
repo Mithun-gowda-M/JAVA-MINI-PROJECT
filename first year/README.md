@@ -1,26 +1,26 @@
-# EventSphere Studio — BookMyShow-Grade Event & Ticket Booking System (Topic #16)
+# EventSphere (Source Folder)
 
-A **100% Pure Java (JDK 27 Standard Library)** Event Management, Cinema, Theatre & Ticket Booking Studio inspired by BookMyShow, PVR, and INOX—built with zero external JARs or frameworks.
+This folder contains the source code, tests, and Windows launch scripts for **EventSphere**, our 1st-year Java mini project (Topic 16: *Event Management and Ticket Booking System*).
 
-> For the complete plain-English walkthrough, architecture diagrams, class/method guide, and team contribution details, see the root [`README.md`](../README.md).
+For the full project overview, architecture notes, and REST API list, see the main [`README.md`](../README.md) at the repository root.
 
-## Quick Launch Commands (Windows)
+## Running on Windows
 
-- **Web Portal + Desktop Studio:** Double-click `run.bat` (opens `http://127.0.0.1:8765/` + Desktop Studio).
-- **Interactive Terminal Mode:** Double-click `run-cli.bat`.
-- **OOP Showcase Demo:** Run `run.bat --oop-demo`.
-- **14 Automated Test Suites:** Double-click `run-tests.bat`.
+* `run.bat` - Compiles the project and opens the Swing Desktop Studio along with the local Web Portal (`http://127.0.0.1:8765/`)
+* `run-cli.bat` - Runs the interactive terminal menu (`--cli`)
+* `run.bat --oop-demo` - Prints the OOP inheritance, dynamic dispatch, and interface demo in the terminal
+* `run-tests.bat` - Compiles `src/` and `test/` and runs all 14 tests in `EventSphereTestSuite`
 
-## Key Highlights
+## Summary of What Is Implemented
 
-- **2-Step Customer Flow:** Event Info, Timings, Age Restriction & Safety Guidelines popup before Seat Selection.
-- **Event-Aware Seat Pricing (`isFrontRowPremium`):** Cinema & Theatre price elevated back/balcony rows as Platinum and front screen rows as Economy; Concerts & Sports price front stage rows as Platinum VIP and back rows as Economy.
-- **BookMyShow Concurrency Engine:** Atomic multi-seat locking with 90s TTL auto-expiry reaper (`SeatLockManager`), idempotent checkout (`IdempotencyRegistry`), FIFO waitlist (`WaitlistManager`), `EventBus` observers, and 25-thread flash-sale stress testing.
-- **3 Interfaces + Multi-Level Abstract Hierarchy:** `Registrable`, `PaymentMethod`, `Auditable`, `Refundable`, `AbstractEvent -> LivePerformanceEvent -> ConcertEvent / DramaTheatreEvent / TechConferenceEvent`, `MovieScreeningEvent`, `SportsMatchEvent`, `WorkshopEvent`, and `Participant` subclasses.
+* **Event & Participant OOP Design**: `AbstractEvent` -> `LivePerformanceEvent` -> `ConcertEvent`, `DramaTheatreEvent`, `TechConferenceEvent`, along with `MovieScreeningEvent`, `SportsMatchEvent`, `WorkshopEvent`, and `Participant` subclasses (`StudentParticipant`, `VipMemberParticipant`, `GeneralParticipant`).
+* **Event-Aware Seating Pricing**: Movies and Stage Drama price front screen-side rows as `ECONOMY` and back balcony rows as `PLATINUM`; Concerts, Sports, Summits, and Workshops price front stage rows as `PLATINUM`.
+* **Interfaces & Patterns**: `Registrable`, `PaymentMethod`, `Auditable`, `Refundable`, `EventFactory`, `PricingStrategy`, and `EventBus` observers.
+* **Booking & Concurrency**: 90-second atomic multi-seat holds (`SeatLockManager` with `ScheduledExecutorService`), `IdempotencyRegistry`, `WaitlistManager`, and 25-thread `FlashSaleSimulator`.
 
-## Team Contributions
+## Contributors
 
-- **Mithun Gowda M** (`@Mithun-gowda-M`) — Event & Participant OOP hierarchies, Pricing Strategies, Exception handling, `BookingEngine`, Seat Locking, Waitlist, Flash-Sale Simulator, CLI, and Automated Test Suite.
-- **Rakshitha R** (`@rakshitha-205`) — Ticket & Add-on models, Payment & Registration interfaces, `EventBus` notifications, Persistence, BookMyShow-style Web Portal + SVG Posters + QR E-Tickets, Java2D Swing Studio UI, and launchers.
+* **Mithun Gowda M** ([@Mithun-gowda-M](https://github.com/Mithun-gowda-M))
+* **Rakshitha R** ([@rakshitha-205](https://github.com/rakshitha-205))
 
-See [`docs/CONTRIBUTIONS.md`](docs/CONTRIBUTIONS.md) for the full module breakdown.
+See [`docs/CONTRIBUTIONS.md`](docs/CONTRIBUTIONS.md) for the package-level summary.
